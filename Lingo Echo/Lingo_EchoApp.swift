@@ -6,27 +6,22 @@
 //
 
 import SwiftUI
-import SwiftData
 
 @main
 struct Lingo_EchoApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
-
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
+    @AppStorage("hasSeenWelcome") private var hasSeenWelcome = false
+    @AppStorage("didRequestTracking") private var didRequestTracking = false
+    @StateObject private var premiumManager = PremiumManager()
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            if hasSeenWelcome {
+                ContentView()
+                    .environmentObject(premiumManager)
+            } else {
+                WelcomeView(didRequestTracking: $didRequestTracking)
+                    .environmentObject(premiumManager)
+            }
         }
-        .modelContainer(sharedModelContainer)
     }
 }
